@@ -6,6 +6,7 @@ import { useGame } from "@/lib/store";
 type Vitality = {
   date: string; dayStarted: boolean; sleepHours: number | null; sleepQuality: string | null;
   waterMl: number; waterTargetMl: number; focusLevel: string | null;
+  habitChecks: { taskId: string; title: string; count: number }[];
   caffeineEvents: { id: string; type: string; mg?: number; loggedAt: string; effect?: string; boostUntil?: string; laterEffect?: string }[];
   medicationEvents: { id: string; loggedAt: string; trackingHours: number; followUp?: string }[];
 };
@@ -91,6 +92,10 @@ export function VitalityPanel() {
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div><p className="font-pixel text-[10px] uppercase tracking-[.18em] text-gold/75">Alaric's condition</p><h3 className="title-carve mt-1 text-xl">Vitality</h3><p className="mt-1 text-xs text-parchment-dim">A self-reported wellbeing estimate, not a medical measurement. These estimates are currently separate from the existing RPG resource bars.</p></div>
       <span className="rounded-full border border-edge px-2.5 py-1 text-[10px] text-parchment-dim">{record?.date}</span>
+    </div>
+    <div className="mt-4 rounded-xl border border-edge p-3">
+      <div className="flex items-center justify-between"><strong className="text-sm">Daily habit check-ins</strong><span className="text-xs text-parchment-dim">{record?.habitChecks.reduce((sum, item) => sum + item.count, 0) ?? 0} actions today</span></div>
+      {record?.habitChecks.length ? <div className="mt-2 flex flex-wrap gap-2">{record.habitChecks.map(item=><span key={item.taskId} className="rounded-full border border-edge bg-stone/50 px-2.5 py-1 text-xs text-parchment-dim">{item.title} · {item.count}</span>)}</div> : <p className="mt-1 text-xs text-parchment-dim">Positive habit check-ins appear here. This list starts fresh with each new campaign day; lifetime habit progress stays intact.</p>}
     </div>
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
       <Meter label="Vitality · HP" value={hp} tint="#df6870"/>
