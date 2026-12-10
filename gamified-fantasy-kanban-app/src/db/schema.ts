@@ -110,3 +110,27 @@ export type Task = typeof tasks.$inferSelect;
 export type InventoryRow = typeof inventory.$inferSelect;
 export type ChronicleRow = typeof chronicle.$inferSelect;
 export type Npc = typeof npcState.$inferSelect;
+
+
+/** Self-reported daily wellbeing signals. Kept separate from quest progression. */
+export const vitalityDays = pgTable("vitality_days", {
+  date: text("date").primaryKey(),
+  timezone: text("timezone").notNull().default("Europe/Paris"),
+  dayStarted: boolean("day_started").notNull().default(false),
+  sleepHours: real("sleep_hours"),
+  sleepQuality: text("sleep_quality"),
+  waterMl: integer("water_ml").notNull().default(0),
+  waterTargetMl: integer("water_target_ml").notNull().default(2000),
+  focusLevel: text("focus_level"),
+  caffeineEvents: jsonb("caffeine_events").$type<{
+    id: string; type: string; mg?: number; loggedAt: string; effect?: string;
+  }[]>().notNull().default(sql`'[]'::jsonb`),
+  medicationEvents: jsonb("medication_events").$type<{
+    id: string; loggedAt: string; trackingHours: number; followUp?: string;
+  }[]>().notNull().default(sql`'[]'::jsonb`),
+  startedAt: timestamp("started_at", { withTimezone: true }),
+  endedAt: timestamp("ended_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type VitalityDay = typeof vitalityDays.$inferSelect;
