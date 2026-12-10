@@ -89,7 +89,7 @@ export function VitalityPanel() {
 
   return <section className="panel p-4 sm:p-5">
     <div className="flex flex-wrap items-start justify-between gap-2">
-      <div><p className="font-pixel text-[10px] uppercase tracking-[.18em] text-gold/75">Alaric's condition</p><h3 className="title-carve mt-1 text-xl">Vitality</h3><p className="mt-1 text-xs text-parchment-dim">A self-reported daily wellbeing estimate, not a medical measurement.</p></div>
+      <div><p className="font-pixel text-[10px] uppercase tracking-[.18em] text-gold/75">Alaric's condition</p><h3 className="title-carve mt-1 text-xl">Vitality</h3><p className="mt-1 text-xs text-parchment-dim">A self-reported wellbeing estimate, not a medical measurement. These estimates are currently separate from the existing RPG resource bars.</p></div>
       <span className="rounded-full border border-edge px-2.5 py-1 text-[10px] text-parchment-dim">{record?.date}</span>
     </div>
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
