@@ -13,3 +13,5 @@ CREATE TABLE IF NOT EXISTS "vitality_days" (
   "ended_at" timestamp with time zone,
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
+
+ALTER TABLE "vitality_days" ADD COLUMN IF NOT EXISTS "habit_checks" jsonb DEFAULT '[]'::jsonb NOT NULL;
