@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { vitalityDays, type VitalityDay } from "@/db/schema";
 import { loadState, runAction } from "@/lib/server";
@@ -46,8 +46,8 @@ export async function POST(req: Request) {
       if (!["poor", "fair", "good", "excellent"].includes(quality)) return fail("Choose a sleep quality.");
       if (current.dayStarted) return fail("Today has already begun. You can still edit the sleep check-in.", 409);
       patch = { ...patch, sleepHours: hours, sleepQuality: quality, dayStarted: true, startedAt: now, endedAt: null };
-      await db.update(vitalityDays).set(patch).where(eq(vitalityDays.date, current.date));
       await runAction("nightfall");
+      await db.update(vitalityDays).set(patch).where(eq(vitalityDays.date, current.date));
       const [vitality] = await db.select().from(vitalityDays).where(eq(vitalityDays.date, current.date));
       return NextResponse.json({ vitality, state: await loadState(), started: true });
     }
@@ -91,7 +91,7 @@ export async function POST(req: Request) {
       return fail("Unknown vitality action.");
     }
 
-    await db.update(vitalityDays).set(patch).where(and(eq(vitalityDays.date, current.date)));
+    await db.update(vitalityDays).set(patch).where(eq(vitalityDays.date, current.date));
     const [vitality] = await db.select().from(vitalityDays).where(eq(vitalityDays.date, current.date));
     return NextResponse.json({ vitality });
   } catch (error) {
