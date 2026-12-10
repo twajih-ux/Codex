@@ -123,7 +123,7 @@ export const vitalityDays = pgTable("vitality_days", {
   waterTargetMl: integer("water_target_ml").notNull().default(2000),
   focusLevel: text("focus_level"),
   caffeineEvents: jsonb("caffeine_events").$type<{
-    id: string; type: string; mg?: number; loggedAt: string; effect?: string;
+    id: string; type: string; mg?: number; loggedAt: string; effect?: string; boostUntil?: string; laterEffect?: string;
   }[]>().notNull().default(sql`'[]'::jsonb`),
   medicationEvents: jsonb("medication_events").$type<{
     id: string; loggedAt: string; trackingHours: number; followUp?: string;
