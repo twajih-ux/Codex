@@ -75,7 +75,14 @@ export async function POST(req: Request) {
       const mg = body.mg === "" || body.mg == null ? undefined : Number(body.mg);
       if (!["coffee", "tea", "energy drink", "other"].includes(type)) return fail("Choose a caffeine type.");
       if (mg !== undefined && (!Number.isFinite(mg) || mg < 0 || mg > 1000)) return fail("Caffeine amount must be 0–1000 mg.");
-      patch = { ...patch, caffeineEvents: [...current.caffeineEvents, { id: id(), type, ...(mg === undefined ? {} : { mg }), loggedAt: now.toISOString() }] };
+      patch = { ...patch, caffeineEvents: [...current.caffeineEvents, { id: id(), type, ...(mg === undefined ? {} : { mg }), loggedAt: now.toISOString(), effect: String(body.effect ?? "not-yet"), ...(body.effect === "more-alert" ? { boostUntil: new Date(now.getTime() + 2 * 3600000).toISOString() } : {}) }] };
+    } else if (action === "caffeine-followup") {
+      const eventId = String(body.id ?? "");
+      const laterEffect = String(body.laterEffect ?? "");
+      if (!["fatigue", "no-crash", "not-sure"].includes(laterEffect)) return fail("Choose a later caffeine effect.");
+      const events = current.caffeineEvents.map((event) => event.id === eventId ? { ...event, laterEffect } : event);
+      if (events.every((event) => event.id !== eventId)) return fail("Caffeine log not found.", 404);
+      patch = { ...patch, caffeineEvents: events };
     } else if (action === "medication") {
       const hours = Number(body.trackingHours ?? 8);
       if (!Number.isFinite(hours) || hours < 1 || hours > 16) return fail("Tracking window must be 1–16 hours.");
