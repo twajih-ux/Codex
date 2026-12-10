@@ -6,7 +6,7 @@ import { useGame } from "@/lib/store";
 type Vitality = {
   date: string; dayStarted: boolean; sleepHours: number | null; sleepQuality: string | null;
   waterMl: number; waterTargetMl: number; focusLevel: string | null;
-  caffeineEvents: { id: string; type: string; mg?: number; loggedAt: string; effect?: string }[];
+  caffeineEvents: { id: string; type: string; mg?: number; loggedAt: string; effect?: string; boostUntil?: string; laterEffect?: string }[];
   medicationEvents: { id: string; loggedAt: string; trackingHours: number; followUp?: string }[];
 };
 const qualityLabels: Record<string,string> = { poor:"Poor", fair:"Fair", good:"Good", excellent:"Excellent" };
@@ -18,7 +18,7 @@ async function send(body: Record<string, unknown>) {
   if (!response.ok) throw new Error(result.error ?? "Could not save this entry");
   return result.vitality as Vitality;
 }
-function score(record: Vitality | null, kind: "hp" | "mp") {
+function score(record: Vitality | null, kind: "hp" | "mp", now = Date.now()) {
   if (!record) return 0;
   const sleepHours = record.sleepHours ?? 0;
   const duration = Math.min(1, sleepHours / 8);
@@ -26,7 +26,9 @@ function score(record: Vitality | null, kind: "hp" | "mp") {
   const sleepScore = duration * quality;
   if (kind === "hp") return Math.round(100 * (sleepScore * .65 + Math.min(1, record.waterMl / Math.max(1, record.waterTargetMl)) * .35));
   const focus = ({ low:.35, moderate:.65, good:1 } as Record<string,number>)[record.focusLevel ?? ""] ?? .6;
-  return Math.round(100 * (sleepScore * .7 + focus * .3));
+  const boost = Math.min(12, record.caffeineEvents.filter((event) => event.effect === "more-alert" && event.boostUntil && now < new Date(event.boostUntil).getTime()).length * 6);
+  const fatigue = Math.min(20, record.caffeineEvents.filter((event) => event.laterEffect === "fatigue").length * 8);
+  return Math.max(0, Math.min(100, Math.round(100 * (sleepScore * .7 + focus * .3) + boost - fatigue)));
 }
 function Meter({ label, value, tint }: { label:string; value:number; tint:string }) {
   return <div><div className="mb-1 flex justify-between text-xs"><span className="text-parchment-dim">{label}</span><strong style={{color:tint}}>{value}/100</strong></div><div className="h-2 overflow-hidden rounded-full bg-black/15"><div className="h-full rounded-full transition-all" style={{width:`${value}%`,background:tint}}/></div></div>;
@@ -43,6 +45,7 @@ export function VitalityPanel() {
   const [waterTarget,setWaterTarget] = useState("2000");
   const [caffeineType,setCaffeineType] = useState("coffee");
   const [caffeineMg,setCaffeineMg] = useState("");
+  const [caffeineEffect,setCaffeineEffect] = useState("not-yet");
   const [medicationHours,setMedicationHours] = useState("8");
   const [now,setNow] = useState(Date.now());
 
@@ -77,7 +80,7 @@ export function VitalityPanel() {
   };
 
   const hp = useMemo(()=>score(record,"hp"),[record]);
-  const mp = useMemo(()=>score(record,"mp"),[record]);
+  const mp = useMemo(()=>score(record,"mp",now),[record,now]);
   const activeMedication = record?.medicationEvents.findLast((event)=>now < new Date(event.loggedAt).getTime()+event.trackingHours*3600000);
   const medicationRemaining = activeMedication ? Math.max(0,new Date(activeMedication.loggedAt).getTime()+activeMedication.trackingHours*3600000-now) : 0;
   const formatRemaining = (ms:number) => `${Math.floor(ms/3600000)}h ${Math.floor((ms%3600000)/60000)}m`;
@@ -116,15 +119,17 @@ export function VitalityPanel() {
         <strong className="text-sm">☕ Caffeine log</strong><div className="mt-2 grid grid-cols-2 gap-2">
           <select className="field min-w-0" value={caffeineType} onChange={e=>setCaffeineType(e.target.value)}><option value="coffee">Coffee</option><option value="tea">Tea</option><option value="energy drink">Energy drink</option><option value="other">Other</option></select>
           <input className="field min-w-0" type="number" min="0" max="1000" placeholder="mg (optional)" value={caffeineMg} onChange={e=>setCaffeineMg(e.target.value)}/>
-        </div><button className="btn btn-ghost mt-2 w-full !py-2" onClick={()=>{void save({action:"caffeine",type:caffeineType,mg:caffeineMg});setCaffeineMg("");}}>Log caffeine</button>
-        <p className="mt-2 text-[11px] text-parchment-dim">{record?.caffeineEvents.length ?? 0} logged today. Effects and later fatigue are not assumed.</p>
+        </div><select className="field mt-2 w-full" value={caffeineEffect} onChange={e=>setCaffeineEffect(e.target.value)}><option value="not-yet">Effect not known yet</option><option value="more-alert">I feel more alert</option><option value="jittery">I feel jittery</option><option value="no-noticeable-effect">No noticeable effect</option></select>
+        <button className="btn btn-ghost mt-2 w-full !py-2" onClick={()=>{void save({action:"caffeine",type:caffeineType,mg:caffeineMg,effect:caffeineEffect});setCaffeineMg("");setCaffeineEffect("not-yet");}}>Log caffeine</button>
+        <p className="mt-2 text-[11px] text-parchment-dim">{record?.caffeineEvents.length ?? 0} logged today. Only your reported alertness temporarily affects the MP estimate.</p>
       </div>
     </div>
     <div className="mt-3 rounded-xl border border-edge p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">✦ Medication tracking</strong>{activeMedication?<span className="text-xs text-verdant">Tracking window · {formatRemaining(medicationRemaining)} left</span>:<span className="text-xs text-parchment-dim">No active tracking window</span>}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">✦ Medication tracking</strong>{activeMedication?<span className="text-xs text-verdant">Medicated · personal tracking window {formatRemaining(medicationRemaining)} left</span>:<span className="text-xs text-parchment-dim">No active tracking window</span>}</div>
       <div className="mt-2 flex flex-wrap gap-2"><select className="field min-w-0 flex-1" value={medicationHours} onChange={e=>setMedicationHours(e.target.value)}><option value="6">6-hour personal window</option><option value="8">8-hour personal window</option><option value="10">10-hour personal window</option><option value="12">12-hour personal window</option></select><button className="btn btn-ghost" onClick={()=>void save({action:"medication",trackingHours:Number(medicationHours)})}>Log taken</button></div>
       <p className="mt-2 text-[11px] text-parchment-dim">This is a personal reminder window, not a prediction of medication duration. No dose is stored.</p>
     </div>
+    {record && record.caffeineEvents.filter(e=>e.effect==="more-alert" && e.boostUntil && now>=new Date(e.boostUntil).getTime() && !e.laterEffect).slice(-1).map(event=><div key={event.id} className="mt-3 rounded-xl border border-edge p-3"><p className="text-sm font-semibold">How did the caffeine wear off?</p><div className="mt-2 flex flex-wrap gap-2">{[["fatigue","Later fatigue"],["no-crash","No noticeable crash"],["not-sure","Not sure"]].map(([v,l])=><button key={v} className="btn btn-ghost !px-2.5 !py-1.5 !text-xs" onClick={()=>void save({action:"caffeine-followup",id:event.id,laterEffect:v})}>{l}</button>)}</div></div>)}
     {record && record.medicationEvents.filter(e=>!e.followUp && now>=new Date(e.loggedAt).getTime()+e.trackingHours*3600000).slice(-1).map(event=><div key={event.id} className="mt-3 rounded-xl border border-gold/30 bg-gold/5 p-3"><p className="text-sm font-semibold">How are you feeling now?</p><p className="mt-1 text-xs text-parchment-dim">Optional check-in after your personal tracking window.</p><div className="mt-2 flex flex-wrap gap-2">{[["steady","Steady"],["winding-down","Winding down"],["low","Low"],["not-sure","Not sure"]].map(([v,l])=><button key={v} className="btn btn-ghost !px-2.5 !py-1.5 !text-xs" onClick={()=>void save({action:"medication-followup",id:event.id,followUp:v})}>{l}</button>)}</div></div>)}
     {error && <p role="alert" className="mt-3 text-xs text-red-500">{error}</p>}
   </section>;
