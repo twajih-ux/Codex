@@ -1,0 +1,32 @@
+name: Codex CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/vitality-system]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gamified-fantasy-kanban-app
+    env:
+      # Build-time placeholder only; CI never connects to a real database.
+      DATABASE_URL: postgresql://codex:codex@127.0.0.1:5432/codex_ci
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: gamified-fantasy-kanban-app/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
