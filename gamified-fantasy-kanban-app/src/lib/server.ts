@@ -7,6 +7,7 @@ import {
   inventory,
   npcState,
   tasks,
+  vitalityDays,
   type ChronicleRow,
   type Column,
   type Hero,
@@ -35,6 +36,11 @@ import {
 
 export const HERO_ID = "hero";
 export const NPC_ID = "sage";
+function vitalityDateKey(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  return get("year") + "-" + get("month") + "-" + get("day");
+}
 
 export type Fx = {
   xp?: number;
@@ -493,6 +499,16 @@ export async function nudgeHabit(taskId: string, delta: number): Promise<{ fx: F
     if (!hero) return null;
 
     if (delta > 0) {
+      const date = vitalityDateKey();
+      await tx.insert(vitalityDays).values({ date, timezone: "Europe/Paris" }).onConflictDoNothing();
+      const [dailyRecord] = await tx.select().from(vitalityDays).where(eq(vitalityDays.date, date)).for("update");
+      const checks = dailyRecord.habitChecks ?? [];
+      const existingCheck = checks.find((check) => check.taskId === taskId);
+      const nextChecks = existingCheck
+        ? checks.map((check) => check.taskId === taskId ? { ...check, count: check.count + 1 } : check)
+        : [...checks, { taskId, title: task.title, count: 1 }];
+      await tx.update(vitalityDays).set({ habitChecks: nextChecks, updatedAt: new Date() }).where(eq(vitalityDays.date, date));
+
       const difficulty = DIFFICULTIES[task.difficulty as Difficulty];
       const xp = Math.max(1, Math.round(difficulty.xp * 0.35));
       const gold = Math.max(1, Math.round(difficulty.gold * 0.3));
