@@ -70,15 +70,15 @@ export function VitalityPanel({ embedded = false }: { embedded?: boolean }) {
   }, []);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    const begin = () => { setError(""); setShowBegin(true); };
-    const end = () => { setError(""); setReflection(emptyReflection); setShowEnd(true); };
+    const begin = () => { if (record?.dayStarted) { setError("A day has already been started for this date. Start a new one after the date changes."); return; } setError(""); setShowBegin(true); };
+    const end = () => { if (!record?.dayStarted || record.endedAt) { setError("Begin an active day before closing it."); return; } setError(""); setReflection(emptyReflection); setShowEnd(true); };
     window.addEventListener("codex:open-begin-day", begin);
     window.addEventListener("codex:open-end-day", end);
     return () => {
       window.removeEventListener("codex:open-begin-day", begin);
       window.removeEventListener("codex:open-end-day", end);
     };
-  }, []);
+  }, [record]);
   useEffect(() => { const timer=setInterval(()=>setNow(Date.now()),30000); return ()=>clearInterval(timer); }, []);
 
   const save = async (body: Record<string,unknown>) => {
@@ -111,7 +111,7 @@ export function VitalityPanel({ embedded = false }: { embedded?: boolean }) {
 
   if (loading) return <section className="panel p-4"><p className="text-sm text-parchment-dim">Reading today's vitality ledger…</p></section>;
 
-  return <section className={embedded ? "h-full border-l border-gold/20 px-3.5 py-3 sm:px-4" : "panel p-4 sm:p-5"}>
+  return <section className={embedded ? "h-full px-3.5 py-3 sm:px-4" : "panel p-4 sm:p-5"}>
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div><p className="font-pixel text-[10px] uppercase tracking-[.18em] text-gold/75">Alaric's condition</p><h3 className="title-carve mt-1 text-xl">Health & Focus</h3><p className="mt-1 text-xs text-parchment-dim">Daily wellbeing expressed through Alaric's HP and MP.</p></div>
       <span className="rounded-full border border-edge px-2.5 py-1 text-[10px] text-parchment-dim">{record?.date}</span>
