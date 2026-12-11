@@ -35,7 +35,7 @@ function Meter({ label, value, tint }: { label:string; value:number; tint:string
   return <div><div className="mb-1 flex justify-between text-xs"><span className="text-parchment-dim">{label}</span><strong style={{color:tint}}>{value}/100</strong></div><div className="h-2 overflow-hidden rounded-full bg-black/15"><div className="h-full rounded-full transition-all" style={{width:`${value}%`,background:tint}}/></div></div>;
 }
 
-export function VitalityPanel() {
+export function VitalityPanel({ embedded = false }: { embedded?: boolean }) {
   const { act, refresh } = useGame();
   const [record,setRecord] = useState<Vitality | null>(null);
   const [loading,setLoading] = useState(true);
@@ -88,9 +88,9 @@ export function VitalityPanel() {
 
   if (loading) return <section className="panel p-4"><p className="text-sm text-parchment-dim">Reading today's vitality ledger…</p></section>;
 
-  return <section className="panel p-4 sm:p-5">
+  return <section className={embedded ? "mt-3 border-t border-gold/20 pt-3" : "panel p-4 sm:p-5"}>
     <div className="flex flex-wrap items-start justify-between gap-2">
-      <div><p className="font-pixel text-[10px] uppercase tracking-[.18em] text-gold/75">Alaric's condition</p><h3 className="title-carve mt-1 text-xl">Vitality</h3><p className="mt-1 text-xs text-parchment-dim">A self-reported wellbeing estimate, not a medical measurement. These estimates are currently separate from the existing RPG resource bars.</p></div>
+      <div><p className="font-pixel text-[10px] uppercase tracking-[.18em] text-gold/75">Alaric's condition</p><h3 className="title-carve mt-1 text-xl">Vitality</h3><p className="mt-1 text-xs text-parchment-dim">A self-reported wellbeing estimate, not a medical measurement. These wellbeing estimates are separate from RPG resources.</p></div>
       <span className="rounded-full border border-edge px-2.5 py-1 text-[10px] text-parchment-dim">{record?.date}</span>
     </div>
     <div className="mt-4 rounded-xl border border-edge p-3">
