@@ -15,6 +15,12 @@ function dateKey() {
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
+function localDateKey(value: Date | string) {
+  const date = value instanceof Date ? value : new Date(value);
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
 async function today(): Promise<VitalityDay> {
   const date = dateKey();
   await db.insert(vitalityDays).values({ date, timezone: TIME_ZONE }).onConflictDoNothing();
@@ -70,8 +76,21 @@ export async function POST(req: Request) {
         tomorrow: String(raw.tomorrow ?? "").trim().slice(0, 4000),
       };
       if (!Object.values(answers).some(Boolean)) return fail("Add at least one reflection before closing the day.");
+      const state = await loadState();
+      const doneColumn = state.columns.find((column) => column.kind === "done");
+      const completedToday = state.tasks.filter((task) =>
+        task.columnId === doneColumn?.id && task.completedAt && localDateKey(task.completedAt) === current.date
+      ).length;
+      const habitActions = (current.habitChecks ?? []).reduce((sum, item) => sum + item.count, 0);
       const report = [
         `Sylphine's day report · ${current.date}`,
+        "",
+        "YOUR DAY AT A GLANCE",
+        `Sleep: ${current.sleepHours ?? "not recorded"} h · ${current.sleepQuality ?? "quality not recorded"}`,
+        `Water: ${current.waterMl} / ${current.waterTargetMl} ml`,
+        `Focus check-in: ${current.focusLevel ?? "not recorded"}`,
+        `Quests completed: ${completedToday} · Habit check-ins: ${habitActions}`,
+        `Caffeine logs: ${current.caffeineEvents.length} · Medication logs: ${current.medicationEvents.length}`,
         "",
         "WHAT FELT HEAVY",
         answers.heavy || "You chose not to record this.",
@@ -85,7 +104,7 @@ export async function POST(req: Request) {
         "A KIND INTENTION FOR TOMORROW",
         answers.tomorrow || "Give yourself room to decide tomorrow.",
         "",
-        "This is a reflection of your own words, not a clinical assessment. You do not need to solve everything tonight.",
+        "This is a reflection of your own words and recorded activity, not a clinical assessment. You do not need to solve everything tonight.",
       ].join("\n");
       await db.update(vitalityDays).set({ dayReflection: answers, dayReport: report, endedAt: now, updatedAt: now }).where(eq(vitalityDays.date, current.date));
       const [vitality] = await db.select().from(vitalityDays).where(eq(vitalityDays.date, current.date));
