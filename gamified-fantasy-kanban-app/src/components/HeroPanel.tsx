@@ -27,7 +27,6 @@ const SKY: Record<string, { bg: string; star: boolean; orb: string; orbGlow: str
 export function HeroPanel({ compact = false }: { compact?: boolean }) {
   const { state, sprite, setSprite, bark, say, act, busy, pushFloat } = useGame();
   const now = useNow(1000);
-  const [armedBell, setArmedBell] = useState(false);
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
   const petCooldown = useRef(0);
 
@@ -85,6 +84,7 @@ export function HeroPanel({ compact = false }: { compact?: boolean }) {
 
   return (
     <section className="panel panel-gold overflow-hidden">
+      <div className="min-w-0">
       {/* ---------------- Scene ---------------- */}
       <div
         className="relative h-[168px] w-full overflow-hidden select-none"
@@ -194,16 +194,11 @@ export function HeroPanel({ compact = false }: { compact?: boolean }) {
         </div>
 
         <div className="mt-3 space-y-2">
-          <Bar value={hero.hp} max={hero.maxHp} color={hero.hp / hero.maxHp < 0.3 ? "#ff5c72" : "#e0455b"} label="Health" icon="heart" />
           <div className="relative">
             <Bar value={hero.xp} max={need} color="#63b3ff" label="Experience" icon="sparkle" />
             <span className="absolute -bottom-[1px] right-0 font-pixel text-[9px] text-arcane/80">{Math.round(pct)}%</span>
           </div>
-          <Bar value={hero.mp} max={hero.maxMp} color="#a76bf0" label="Focus" icon="gem" height={9} />
         </div>
-
-        {/* Daily wellbeing is part of the hero status area, not a separate dashboard card. */}
-        <VitalityPanel embedded />
 
         {/* buffs */}
         <div className="mt-2.5 flex min-h-[22px] flex-wrap gap-1.5">
@@ -258,29 +253,12 @@ export function HeroPanel({ compact = false }: { compact?: boolean }) {
 
         {/* camp interactions */}
         <div className="divider-rune mt-3.5 font-pixel text-[9.5px] uppercase tracking-[0.16em]">Camp</div>
-        <div className="mt-2 grid grid-cols-3 gap-1.5">
-          <ActionBtn icon="drop" label="Drink" sub={satchel.find((s) => s.row.itemId === "waterskin")?.row.qty ? `×${satchel.find((s) => s.row.itemId === "waterskin")!.row.qty}` : "spring"} onClick={() => act("drink")} disabled={busy} color="#79dcff" />
+        <div className="mt-2 grid grid-cols-2 gap-1.5">
           <ActionBtn icon="moon" label="Rest" sub="heal" onClick={() => act("rest")} disabled={busy} color="#f0803c" />
           <ActionBtn icon="sword" label="Sharpen" sub="5 MP" onClick={() => act("sharpen")} disabled={busy || hero.mp < 5} color="#9d8cff" />
           <ActionBtn icon="sparkle" label="Meditate" sub="+MP" onClick={() => act("meditate")} disabled={busy} color="#c86bf0" />
-          <ActionBtn icon="heart" label="Rally" sub="morale" onClick={() => act("pet")} disabled={busy} color="#ff8fa3" />
-          <ActionBtn
-            icon="bell"
-            label={armedBell ? "Confirm?" : "Night bell"}
-            sub="daily reckoning"
-            color={armedBell ? "#ff6b81" : "#f2c14e"}
-            disabled={busy}
-            onClick={() => {
-              if (armedBell) {
-                setArmedBell(false);
-                void act("nightfall");
-              } else {
-                setArmedBell(true);
-                say("The bell tolls for unfinished rites…", 2600);
-                setTimeout(() => setArmedBell(false), 4000);
-              }
-            }}
-          />
+          <ActionBtn icon="sun" label="Start New Day" sub="sleep check-in" onClick={() => window.dispatchEvent(new Event("codex:open-begin-day"))} disabled={busy} color="#f2c14e" />
+          <ActionBtn icon="moon-star" label="End the Day" sub="reflect with Sylphine" onClick={() => window.dispatchEvent(new Event("codex:open-end-day"))} disabled={busy} color="#9d8cff" />
         </div>
 
         {/* satchel quick-use */}
@@ -306,6 +284,11 @@ export function HeroPanel({ compact = false }: { compact?: boolean }) {
           </>
         )}
       </div>
+      </div>
+      <aside className="min-w-0 border-t border-gold/20 lg:border-l lg:border-t-0">
+        <VitalityPanel embedded />
+      </aside>
+    </div>
     </section>
   );
 }
