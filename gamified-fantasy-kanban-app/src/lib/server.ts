@@ -731,47 +731,54 @@ export async function runAction(
       return { fx: { sprite: "levelup", statPoints: -1, title: "Attribute raised", message: `+1 ${payload.stat.toUpperCase()}` } };
     }
     case "nightfall": {
-      // Camp is a recovery checkpoint, not a punishment. Missed dailies remain available;
-      // completed dailies return to the active column for the next day.
+      // Starting a new campaign day refreshes every daily rite and habit.
+      // Only completed items move back to Active; unfinished quests remain untouched.
       const activeCol = (await db.select().from(columns)).find((c) => c.kind === "active");
       const doneCol = (await db.select().from(columns)).find((c) => c.kind === "done");
       if (!activeCol || !doneCol) return {};
 
-      const rolled = await db.transaction(async (tx) => {
+      const refreshed = await db.transaction(async (tx) => {
         const [lockedHero] = await tx.select().from(heroes).where(eq(heroes.id, HERO_ID)).for("update");
         if (!lockedHero) return 0;
-        const completedDailies = await tx.select({ id: tasks.id }).from(tasks).where(
-          and(eq(tasks.kind, "daily"), eq(tasks.columnId, doneCol.id)),
-        );
-        if (completedDailies.length) {
-          await tx.update(tasks)
-            .set({ columnId: activeCol.id, completedAt: null })
-            .where(inArray(tasks.id, completedDailies.map((t) => t.id)));
+        const allTasks = await tx.select().from(tasks).for("update");
+        const dailyOrHabit = allTasks.filter((task) => {
+          const normalizedTags = task.tags.map((tag) => tag.trim().toLowerCase().replace(/[_-]+/g, " "));
+          return task.kind === "daily" || task.kind === "habit" ||
+            normalizedTags.some((tag) => ["daily rite", "daily rites", "habit", "habits"].includes(tag));
+        });
+        const activeRows = allTasks.filter((task) => task.columnId === activeCol.id);
+        let nextPosition = activeRows.length ? Math.max(...activeRows.map((task) => task.position)) + 1 : 0;
+        let moved = 0;
+        for (const task of dailyOrHabit) {
+          const completed = task.columnId === doneCol.id || task.completedAt !== null;
+          await tx.update(tasks).set({
+            subtasks: task.subtasks.map((step) => ({ ...step, done: false })),
+            ...(completed ? { columnId: activeCol.id, completedAt: null, position: nextPosition++ } : {}),
+          }).where(eq(tasks.id, task.id));
+          if (completed) moved++;
         }
         await tx.update(heroes).set({ lastActiveDay: dayKey() }).where(eq(heroes.id, HERO_ID));
-        if (completedDailies.length) {
-          await tx.insert(chronicle).values({
-            id: uid(),
-            kind: "dawn",
-            message: "Camp made — a new day awaits",
-            detail: `${completedDailies.length} daily rite(s) refreshed. Unfinished rites remain available; no HP or streak lost.`,
-            xp: 0,
-            gold: 0,
-            createdAt: new Date(),
-          });
-        }
-        return completedDailies.length;
+        await tx.insert(chronicle).values({
+          id: uid(),
+          kind: "dawn",
+          message: "A new day begins",
+          detail: `${moved} completed daily rite(s) and habit(s) returned to Active; all matching subtask checkmarks were cleared.`,
+          xp: 0,
+          gold: 0,
+          createdAt: new Date(),
+        });
+        return moved;
       });
 
       return {
         fx: {
           sprite: "rest",
-          title: "Camp made",
-          message: rolled
-            ? `${rolled} daily rite(s) refreshed. Rest well — tomorrow is another chance.`
-            : "Rest well. Unfinished quests will be waiting, without penalty.",
+          title: "A new day begins",
+          message: refreshed
+            ? `${refreshed} completed daily rite(s) and habit(s) refreshed. Unfinished quests remain in place.`
+            : "Your daily rites and habits are ready. Unfinished quests remain in place.",
         },
-        npcLine: "A new day is another page, not a debt. Rest, then begin again.",
+        npcLine: "A new day is a clean page, not a debt. Begin gently, hero.",
       };
     }
     case "revive": {
