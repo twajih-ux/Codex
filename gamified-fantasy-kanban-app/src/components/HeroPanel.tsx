@@ -6,6 +6,7 @@ import { activeBuffs, levelProgress, timeOfDay, SHOP } from "@/lib/game";
 import { Bar, FloatLayer } from "./Fx";
 import { HeroSprite, CampFire, Embers, Stars } from "./sprites";
 import { Icon, type IconName } from "./icons";
+import { VitalityPanel } from "./VitalityPanel";
 
 function useNow(intervalMs = 1000) {
   const [now, setNow] = useState(() => Date.now());
@@ -200,6 +201,9 @@ export function HeroPanel({ compact = false }: { compact?: boolean }) {
           </div>
           <Bar value={hero.mp} max={hero.maxMp} color="#a76bf0" label="Focus" icon="gem" height={9} />
         </div>
+
+        {/* Daily wellbeing is part of the hero status area, not a separate dashboard card. */}
+        <VitalityPanel embedded />
 
         {/* buffs */}
         <div className="mt-2.5 flex min-h-[22px] flex-wrap gap-1.5">
