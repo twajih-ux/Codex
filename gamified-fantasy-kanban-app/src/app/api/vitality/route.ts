@@ -25,7 +25,7 @@ const fail = (message: string, status = 400) => NextResponse.json({ error: messa
 function vitalityError(error: unknown) {
   const code = error && typeof error === "object" && "code" in error ? String((error as { code?: unknown }).code ?? "") : "";
   if (code === "42P01" || code === "42703") {
-    return "The Vitality database migration (0006_vitality_system.sql) is missing or incomplete. Apply that migration once to the existing database, then reload Codex.";
+    return "The Vitality database migration (0006_vitality_system.sql) is missing or incomplete. Apply migrations 0006 and 0007 once to the existing database, then reload Codex.";
   }
   return error instanceof Error ? error.message : "Vitality database operation failed";
 }
@@ -52,11 +52,44 @@ export async function POST(req: Request) {
       if (!Number.isFinite(hours) || hours < 0 || hours > 24) return fail("Sleep hours must be between 0 and 24.");
       if (!["poor", "fair", "good", "excellent"].includes(quality)) return fail("Choose a sleep quality.");
       if (current.dayStarted) return fail("Today has already begun. You can still edit the sleep check-in.", 409);
-      patch = { ...patch, sleepHours: hours, sleepQuality: quality, dayStarted: true, startedAt: now, endedAt: null };
+      patch = { ...patch, sleepHours: hours, sleepQuality: quality, dayStarted: true, habitChecks: [], startedAt: now, endedAt: null, dayReflection: null, dayReport: null };
       await runAction("nightfall");
       await db.update(vitalityDays).set(patch).where(eq(vitalityDays.date, current.date));
       const [vitality] = await db.select().from(vitalityDays).where(eq(vitalityDays.date, current.date));
       return NextResponse.json({ vitality, state: await loadState(), started: true });
+    }
+
+    if (action === "end-day") {
+      if (!current.dayStarted) return fail("Begin the day before closing it.", 409);
+      if (current.endedAt) return fail("This day has already been closed.", 409);
+      const raw = body.answers && typeof body.answers === "object" ? body.answers as Record<string, unknown> : {};
+      const answers = {
+        heavy: String(raw.heavy ?? "").trim().slice(0, 4000),
+        good: String(raw.good ?? "").trim().slice(0, 4000),
+        feelings: String(raw.feelings ?? "").trim().slice(0, 4000),
+        tomorrow: String(raw.tomorrow ?? "").trim().slice(0, 4000),
+      };
+      if (!Object.values(answers).some(Boolean)) return fail("Add at least one reflection before closing the day.");
+      const report = [
+        `Sylphine's day report · ${current.date}`,
+        "",
+        "WHAT FELT HEAVY",
+        answers.heavy || "You chose not to record this.",
+        "",
+        "WHAT WENT WELL",
+        answers.good || "You chose not to record this.",
+        "",
+        "WHAT STAYED WITH YOU",
+        answers.feelings || "You chose not to record this.",
+        "",
+        "A KIND INTENTION FOR TOMORROW",
+        answers.tomorrow || "Give yourself room to decide tomorrow.",
+        "",
+        "This is a reflection of your own words, not a clinical assessment. You do not need to solve everything tonight.",
+      ].join("\\n");
+      await db.update(vitalityDays).set({ dayReflection: answers, dayReport: report, endedAt: now, updatedAt: now }).where(eq(vitalityDays.date, current.date));
+      const [vitality] = await db.select().from(vitalityDays).where(eq(vitalityDays.date, current.date));
+      return NextResponse.json({ vitality, report });
     }
 
     if (action === "sleep") {
