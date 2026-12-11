@@ -131,6 +131,8 @@ export const vitalityDays = pgTable("vitality_days", {
   }[]>().notNull().default(sql`'[]'::jsonb`),
   startedAt: timestamp("started_at", { withTimezone: true }),
   endedAt: timestamp("ended_at", { withTimezone: true }),
+  dayReflection: jsonb("day_reflection").$type<{ heavy: string; good: string; feelings: string; tomorrow: string } | null>(),
+  dayReport: text("day_report"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
