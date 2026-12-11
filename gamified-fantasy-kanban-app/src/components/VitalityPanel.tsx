@@ -23,7 +23,7 @@ async function send(body: Record<string, unknown>) {
   return result;
 }
 function score(record: Vitality | null, kind: "hp" | "mp", now = Date.now()) {
-  if (!record) return 0;
+  if (!record || record.sleepHours === null || !record.sleepQuality) return 50;
   const duration = Math.min(1, (record.sleepHours ?? 0) / 8);
   const quality = ({ poor:.45, fair:.68, good:.86, excellent:1 } as Record<string,number>)[record.sleepQuality ?? ""] ?? .65;
   const sleepScore = duration * quality;
@@ -38,7 +38,7 @@ function Meter({ label, value, tint }: { label:string; value:number; tint:string
 }
 
 export function VitalityPanel({ embedded = false }: { embedded?: boolean }) {
-  const { refresh } = useGame();
+  const { state, refresh } = useGame();
   const [record,setRecord] = useState<Vitality | null>(null);
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState("");
@@ -103,8 +103,14 @@ export function VitalityPanel({ embedded = false }: { embedded?: boolean }) {
     finally { setWorking(false); }
   };
 
-  const hp = useMemo(()=>score(record,"hp"),[record]);
-  const mp = useMemo(()=>score(record,"mp",now),[record,now]);
+  const hp = useMemo(() => {
+    const gameHealth = state?.hero ? (state.hero.hp / Math.max(1, state.hero.maxHp)) * 100 : 50;
+    return Math.round((score(record, "hp") + gameHealth) / 2);
+  }, [record, state?.hero?.hp, state?.hero?.maxHp]);
+  const mp = useMemo(() => {
+    const gameFocus = state?.hero ? (state.hero.mp / Math.max(1, state.hero.maxMp)) * 100 : 50;
+    return Math.round((score(record, "mp", now) + gameFocus) / 2);
+  }, [record, now, state?.hero?.mp, state?.hero?.maxMp]);
   const activeMedication = record?.medicationEvents.findLast((event)=>now < new Date(event.loggedAt).getTime()+event.trackingHours*3600000);
   const medicationRemaining = activeMedication ? Math.max(0,new Date(activeMedication.loggedAt).getTime()+activeMedication.trackingHours*3600000-now) : 0;
   const formatRemaining = (ms:number) => `${Math.floor(ms/3600000)}h ${Math.floor((ms%3600000)/60000)}m`;
@@ -113,7 +119,7 @@ export function VitalityPanel({ embedded = false }: { embedded?: boolean }) {
 
   return <section className={embedded ? "h-full px-3.5 py-3 sm:px-4" : "panel p-4 sm:p-5"}>
     <div className="flex flex-wrap items-start justify-between gap-2">
-      <div><p className="font-pixel text-[10px] uppercase tracking-[.18em] text-gold/75">Alaric's condition</p><h3 className="title-carve mt-1 text-xl">Health & Focus</h3><p className="mt-1 text-xs text-parchment-dim">Daily wellbeing expressed through Alaric's HP and MP.</p></div>
+      <div><p className="font-pixel text-[10px] uppercase tracking-[.18em] text-gold/75">Alaric's condition</p><h3 className="title-carve mt-1 text-xl">Health & Focus</h3><p className="mt-1 text-xs text-parchment-dim">A shared reading of your daily wellbeing and Alaric's RPG resources.</p></div>
       <span className="rounded-full border border-edge px-2.5 py-1 text-[10px] text-parchment-dim">{record?.date}</span>
     </div>
     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
