@@ -258,8 +258,8 @@ export function HeroPanel({ compact = false }: { compact?: boolean }) {
           <ActionBtn icon="moon" label="Rest" sub="heal" onClick={() => act("rest")} disabled={busy} color="#f0803c" />
           <ActionBtn icon="sword" label="Sharpen" sub="5 MP" onClick={() => act("sharpen")} disabled={busy || hero.mp < 5} color="#9d8cff" />
           <ActionBtn icon="sparkle" label="Meditate" sub="+MP" onClick={() => act("meditate")} disabled={busy} color="#c86bf0" />
-          <ActionBtn icon="sun" label="Start New Day" sub="sleep check-in" onClick={() => window.dispatchEvent(new Event("codex:open-begin-day"))} disabled={busy} color="#f2c14e" />
-          <ActionBtn icon="moon-star" label="End the Day" sub="reflect with Sylphine" onClick={() => window.dispatchEvent(new Event("codex:open-end-day"))} disabled={busy} color="#9d8cff" />
+          <ActionBtn icon="star" label="Start New Day" sub="sleep check-in" onClick={() => window.dispatchEvent(new Event("codex:open-begin-day"))} disabled={busy} color="#f2c14e" />
+          <ActionBtn icon="moon" label="End the Day" sub="reflect with Sylphine" onClick={() => window.dispatchEvent(new Event("codex:open-end-day"))} disabled={busy} color="#9d8cff" />
         </div>
 
         {/* satchel quick-use */}
