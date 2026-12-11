@@ -94,9 +94,7 @@ function Shell() {
 
           {/* hero strip (desktop) */}
           <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">
-            <Stat icon="heart" value={`${Math.round(hero.hp)}/${hero.maxHp}`} color={hero.hp / hero.maxHp < 0.3 ? "#ff5c72" : "#e0455b"} label="HP" />
             <Stat icon="sparkle" value={`${hero.xp}/${need}`} color="#63b3ff" label="XP" bar={pct} />
-            <Stat icon="gem" value={`${Math.round(hero.mp)}/${hero.maxMp}`} color="#a76bf0" label="MP" />
             <Stat icon="coin" value={hero.gold} color="#f2c14e" label="Gold" />
             <Stat icon="flame" value={hero.streak} color="#f0803c" label="Streak" />
             <Stat icon="scroll" value={`${openCount}/${doneCount}`} color="#9d8cff" label="Open/Done" />
@@ -118,16 +116,6 @@ function Shell() {
 
           {/* compact vitals — small screens */}
           <div className="mt-2 flex items-center gap-2 sm:hidden">
-            <div className="flex-1">
-              <Bar
-                value={hero.hp}
-                max={hero.maxHp}
-                color={hero.hp / hero.maxHp < 0.3 ? "#ff5c72" : "#e0455b"}
-                icon="heart"
-                showNumbers={false}
-                height={7}
-              />
-            </div>
             <div className="flex-1">
               <Bar value={hero.xp} max={need} color="#63b3ff" icon="sparkle" showNumbers={false} height={7} />
             </div>
