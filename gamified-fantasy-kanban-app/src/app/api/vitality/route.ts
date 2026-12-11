@@ -86,7 +86,7 @@ export async function POST(req: Request) {
         answers.tomorrow || "Give yourself room to decide tomorrow.",
         "",
         "This is a reflection of your own words, not a clinical assessment. You do not need to solve everything tonight.",
-      ].join("\\n");
+      ].join("\n");
       await db.update(vitalityDays).set({ dayReflection: answers, dayReport: report, endedAt: now, updatedAt: now }).where(eq(vitalityDays.date, current.date));
       const [vitality] = await db.select().from(vitalityDays).where(eq(vitalityDays.date, current.date));
       return NextResponse.json({ vitality, report });
