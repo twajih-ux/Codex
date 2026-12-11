@@ -70,15 +70,42 @@ export function VitalityPanel({ embedded = false }: { embedded?: boolean }) {
   }, []);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    const begin = () => { if (record?.dayStarted) { setError("A day has already been started for this date. Start a new one after the date changes."); return; } setError(""); setShowBegin(true); };
-    const end = () => { if (!record?.dayStarted || record.endedAt) { setError("Begin an active day before closing it."); return; } setError(""); setReflection(emptyReflection); setShowEnd(true); };
+    const begin = async () => {
+      setError("");
+      try {
+        const response = await fetch("/api/vitality");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "Could not load today's status");
+        setRecord(data.vitality);
+        if (data.vitality.dayStarted) {
+          setError("A day has already been started for this date. Start another after the date changes.");
+          return;
+        }
+        setShowBegin(true);
+      } catch (e) { setError(e instanceof Error ? e.message : "Could not load today's status"); }
+    };
+    const end = async () => {
+      setError("");
+      try {
+        const response = await fetch("/api/vitality");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "Could not load today's status");
+        setRecord(data.vitality);
+        if (!data.vitality.dayStarted || data.vitality.endedAt) {
+          setError("Begin an active day before closing it.");
+          return;
+        }
+        setReflection(emptyReflection);
+        setShowEnd(true);
+      } catch (e) { setError(e instanceof Error ? e.message : "Could not load today's status"); }
+    };
     window.addEventListener("codex:open-begin-day", begin);
     window.addEventListener("codex:open-end-day", end);
     return () => {
       window.removeEventListener("codex:open-begin-day", begin);
       window.removeEventListener("codex:open-end-day", end);
     };
-  }, [record]);
+  }, []);
   useEffect(() => { const timer=setInterval(()=>setNow(Date.now()),30000); return ()=>clearInterval(timer); }, []);
 
   const save = async (body: Record<string,unknown>) => {
