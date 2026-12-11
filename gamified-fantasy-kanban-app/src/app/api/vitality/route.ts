@@ -22,12 +22,19 @@ async function today(): Promise<VitalityDay> {
   return record;
 }
 const fail = (message: string, status = 400) => NextResponse.json({ error: message }, { status });
+function vitalityError(error: unknown) {
+  const code = error && typeof error === "object" && "code" in error ? String((error as { code?: unknown }).code ?? "") : "";
+  if (code === "42P01" || code === "42703") {
+    return "The Vitality database migration (0006_vitality_system.sql) is missing or incomplete. Apply that migration once to the existing database, then reload Codex.";
+  }
+  return error instanceof Error ? error.message : "Vitality database operation failed";
+}
 
 export async function GET() {
   try {
     return NextResponse.json({ vitality: await today() });
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "Could not load vitality", 500);
+    return fail(vitalityError(error), 500);
   }
 }
 
@@ -102,6 +109,6 @@ export async function POST(req: Request) {
     const [vitality] = await db.select().from(vitalityDays).where(eq(vitalityDays.date, current.date));
     return NextResponse.json({ vitality });
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "Vitality update failed", 500);
+    return fail(vitalityError(error), 500);
   }
 }
