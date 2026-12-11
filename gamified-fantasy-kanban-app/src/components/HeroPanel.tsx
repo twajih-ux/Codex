@@ -84,6 +84,7 @@ export function HeroPanel({ compact = false }: { compact?: boolean }) {
 
   return (
     <section className="panel panel-gold overflow-hidden">
+    <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]">
       <div className="min-w-0">
       {/* ---------------- Scene ---------------- */}
       <div
