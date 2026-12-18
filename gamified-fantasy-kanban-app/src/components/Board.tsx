@@ -182,6 +182,22 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
     void moveTask(task.id, target.id, ids);
   };
 
+  const quickComplete = (task: Task) => {
+    const target = columns.find((column) => column.kind === "done");
+    if (!target || task.columnId === target.id) return;
+    const full = tasks
+      .filter((item) => item.columnId === target.id && item.id !== task.id)
+      .sort((a, b) => a.position - b.position)
+      .map((item) => item.id);
+    const ids = [...full, task.id];
+    setLocal((prev) => ({
+      ...prev,
+      [task.columnId]: (prev[task.columnId] ?? []).filter((item) => item.id !== task.id),
+      [target.id]: [...(prev[target.id] ?? []).filter((item) => item.id !== task.id), task],
+    }));
+    void moveTask(task.id, target.id, ids);
+  };
+
   const activeTask = activeId ? tasks.find((t) => t.id === activeId) ?? null : null;
   const activeColumn = activeTask ? columns.find((c) => c.id === activeTask.columnId) : null;
 
@@ -291,6 +307,7 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
             isFirst={ci === 0}
             onEdit={onEdit}
             onQuickMove={quickMove}
+            onComplete={quickComplete}
             onHabit={habit}
             onDelete={deleteTask}
             dragging={dragging}
@@ -377,6 +394,7 @@ function ColumnLane({
   dragEnabled,
   onEdit,
   onQuickMove,
+  onComplete,
   onHabit,
   onDelete,
   dragging,
@@ -391,6 +409,7 @@ function ColumnLane({
   dragEnabled: boolean;
   onEdit: (task: Task | null, columnId?: string) => void;
   onQuickMove: (task: Task, dir: -1 | 1) => void;
+  onComplete: (task: Task) => void;
   onHabit: (id: string, delta: number) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   dragging: boolean;
@@ -443,6 +462,7 @@ function ColumnLane({
                   isFirst={isFirst}
                   onEdit={onEdit}
                   onQuickMove={onQuickMove}
+                  onComplete={onComplete}
                   onHabit={onHabit}
                   onDelete={onDelete}
                   busy={busy}
@@ -457,6 +477,7 @@ function ColumnLane({
                     isLast={isLast}
                     onEdit={onEdit}
                     onQuickMove={onQuickMove}
+                    onComplete={onComplete}
                     onHabit={onHabit}
                     onDelete={onDelete}
                     busy={busy}
@@ -712,7 +733,7 @@ export function TaskCard({
           {!done && onQuickMove && (
             <button
               className="btn btn-verdant !gap-1 !px-2 !py-1 !text-[10px]"
-              onClick={(e) => { e.stopPropagation(); onQuickMove(task, 1); }}
+              onClick={(e) => { e.stopPropagation(); onComplete(task); }}
               title="Complete quest"
             >
               <Icon name="check" size={11} />
