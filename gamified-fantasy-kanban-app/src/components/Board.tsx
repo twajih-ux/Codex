@@ -532,6 +532,7 @@ function SortableTask(props: {
   style?: React.CSSProperties;
   onEdit: (task: Task | null, columnId?: string) => void;
   onQuickMove: (task: Task, dir: -1 | 1) => void;
+  onComplete: (task: Task) => void;
   onHabit: (id: string, delta: number) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   busy: boolean;
@@ -565,6 +566,7 @@ export function TaskCard({
   isLast,
   onEdit,
   onQuickMove,
+  onComplete,
   onHabit,
   onDelete,
   busy,
@@ -579,6 +581,7 @@ export function TaskCard({
   isLast?: boolean;
   onEdit?: (task: Task | null, columnId?: string) => void;
   onQuickMove?: (task: Task, dir: -1 | 1) => void;
+  onComplete?: (task: Task) => void;
   onHabit?: (id: string, delta: number) => Promise<void>;
   onDelete?: (id: string) => Promise<void>;
   busy?: boolean;
