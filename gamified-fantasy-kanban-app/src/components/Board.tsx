@@ -183,6 +183,7 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
   };
 
   const quickComplete = (task: Task) => {
+    if (busy) return;
     const target = columns.find((column) => column.kind === "done");
     if (!target || task.columnId === target.id) return;
     const full = tasks
@@ -219,7 +220,7 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search the scrolls…"
+            placeholder="Search quests…"
             aria-label="Search quests"
             className="field !py-1.5 !pl-8 !text-[13px]"
           />
@@ -262,11 +263,11 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
               setSortMode("manual");
             }}
           >
-            <Icon name="close" size={12} /> Clear
+            <Icon name="close" size={12} /> Clear filters
           </button>
         )}
         <span className="ml-auto hidden font-pixel text-[10px] uppercase tracking-[0.12em] text-parchment-dim/70 sm:block">
-          {filtering ? `${shownCount} of ${tasks.length} shown · drag paused` : `${tasks.length} quests · press N to inscribe`}
+          {filtering ? `${shownCount} of ${tasks.length} shown · clear filters to reorder` : `${tasks.length} quests · press N to add one`}
         </span>
       </div>
 
@@ -284,13 +285,13 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
           <option value="manual">Manual order</option><option value="priority">Priority</option><option value="due">Due date</option><option value="duration">Duration</option><option value="title">Title</option>
         </select>
         <button className="btn btn-ghost !py-1.5 !text-[11px]" onClick={() => setRecurringOnly((v) => !v)} aria-pressed={recurringOnly}>↻ Recurring only</button>
-        {(kindFilter !== "all" || priorityFilter !== "all" || attributeFilter !== "all" || sortMode !== "manual" || recurringOnly) && <button className="btn btn-ghost !py-1.5 !text-[11px]" onClick={() => {setKindFilter("all");setPriorityFilter("all");setAttributeFilter("all");setSortMode("manual");setRecurringOnly(false);}}>Reset filters</button>}
+        {(kindFilter !== "all" || priorityFilter !== "all" || attributeFilter !== "all" || sortMode !== "manual" || recurringOnly) && }
       </div>
 
       </>)}
 
       <div className="panel mb-2.5 flex items-center justify-between gap-2 p-2">
-        <div><p className="font-pixel text-[10px] uppercase tracking-[0.12em] text-parchment-dim">Quest workspace</p><p className="text-xs text-parchment-dim">Plan the board or maintain your recurring commitments.</p></div>
+        <div><p className="font-pixel text-[10px] uppercase tracking-[0.12em] text-parchment-dim">Quest workspace</p><p className="text-xs text-parchment-dim">Plan the work ahead, or manage the tasks that repeat.</p></div>
         <div className="flex shrink-0 gap-1">
           <button className={"btn !py-1.5 !text-[11px] " + (viewMode === "board" ? "btn-gold" : "btn-ghost")} onClick={() => setViewMode("board")}>Board</button>
           <button className={"btn !py-1.5 !text-[11px] " + (viewMode === "recurring" ? "btn-gold" : "btn-ghost")} onClick={() => setViewMode("recurring")}>↻ Manage routines</button>
@@ -741,8 +742,9 @@ export function TaskCard({
           {!done && onComplete && (
             <button
               className="btn btn-verdant !gap-1 !px-2 !py-1 !text-[10px]"
+              disabled={busy}
               onClick={(e) => { e.stopPropagation(); onComplete(task); }}
-              title="Complete quest"
+              title="Complete now — move directly to Done"
             >
               <Icon name="check" size={11} />
               <span>Complete</span>

@@ -27,9 +27,9 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
   const [priority, setPriority] = useState(() => editing?.priority ?? "normal");
   const [estimateMinutes, setEstimateMinutes] = useState(() => editing?.estimateMinutes ? String(editing.estimateMinutes) : "");
   const [attribute, setAttribute] = useState(() => editing?.attribute ?? "");
-  const [recurrence, setRecurrence] = useState(() => editing?.recurrence ?? "none");
+  const [recurrence, setRepeats] = useState(() => editing?.recurrence ?? "none");
   const [subtasksText, setSubtasksText] = useState(() => (editing?.subtasks ?? []).map((s) => s.title).join("\n"));
-  const [columnId, setColumnId] = useState(() => editing?.columnId ?? target.columnId ?? state?.columns[0]?.id ?? "");
+  const [columnId, setStatusId] = useState(() => editing?.columnId ?? target.columnId ?? state?.columns[0]?.id ?? "");
   const [confirmDel, setConfirmDel] = useState(false);
 
   useEffect(() => {
@@ -80,8 +80,8 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
       <div className="panel panel-gold slide-up max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-b-none p-4 sm:rounded-b-[14px] scroll-thin">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="kicker">{editing ? "Amend the scroll" : "Inscribe a new scroll"}</p>
-            <h2 className="title-carve mt-0.5 text-xl leading-none">{editing ? "Edit Quest" : "New Quest"}</h2>
+            <p className="kicker">{editing ? "Edit quest" : "New quest"}</p>
+            <h2 className="title-carve mt-0.5 text-xl leading-none">{editing ? "Edit quest" : "New quest"}</h2>
           </div>
           <button className="btn btn-ghost !px-2 !py-1.5" onClick={onClose} aria-label="Close">
             <Icon name="close" size={14} />
@@ -90,13 +90,13 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
 
         <div className="mt-4 space-y-3.5">
           <label className="block">
-            <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Quest name</span>
+            <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Task</span>
             <input
               autoFocus
               className="field"
               value={title}
               maxLength={140}
-              placeholder="e.g. Raid the overdue pile"
+              placeholder="e.g. e.g. Book the appointment"
               onChange={(e) => setTitle(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && title.trim()) void submit();
@@ -105,18 +105,18 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
           </label>
 
           <label className="block">
-            <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Lore / notes</span>
+            <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Notes</span>
             <textarea
               className="field min-h-[70px] resize-y"
               value={notes}
               maxLength={1200}
-              placeholder="What does victory look like?"
+              placeholder="Add context, links or details (optional)."
               onChange={(e) => setNotes(e.target.value)}
             />
           </label>
 
           <div>
-            <span className="mb-1.5 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Peril</span>
+            <span className="mb-1.5 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Difficulty</span>
             <div className="grid grid-cols-5 gap-1.5">
               {(Object.keys(DIFFICULTIES) as Difficulty[]).map((k) => {
                 const def = DIFFICULTIES[k];
@@ -149,7 +149,7 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
           </div>
 
           <div>
-            <span className="mb-1.5 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Type</span>
+            <span className="mb-1.5 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Task type</span>
             <div className="grid grid-cols-3 gap-1.5">
               {(Object.keys(TASK_KINDS) as TaskKind[]).map((k) => {
                 const def = TASK_KINDS[k];
@@ -200,7 +200,7 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
           </div>
 
           <label className="block">
-            <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Governing attribute</span>
+            <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Attribute</span>
             <select className="field" value={attribute} onChange={(e) => setAttribute(e.target.value)}>
               <option value="">No attribute</option>
               <option value="str">STR · Strength — physical effort</option>
@@ -224,7 +224,7 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
           </label>
 
           <label className="block">
-            <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Quest steps / subtasks</span>
+            <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Steps</span>
             <textarea className="field min-h-[84px] resize-y" value={subtasksText} onChange={(e) => setSubtasksText(e.target.value)} placeholder={"One step per line\nGather what you need\nDo the main task\nReview the result"} />
             <span className="mt-1 block text-[10px] text-parchment-dim/70">Up to 30 steps. You can tick them off on the quest card.</span>
           </label>
@@ -241,13 +241,13 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
               </select>
             </label>
             <label className="block">
-              <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Due (optional)</span>
+              <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Due date (optional)</span>
               <input type="date" className="field" value={due} onChange={(e) => setDue(e.target.value)} />
             </label>
           </div>
 
           <label className="block">
-            <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Tags (comma separated)</span>
+            <span className="mb-1 block font-pixel text-[10px] uppercase tracking-[0.14em] text-parchment-dim">Tags (comma-separated)</span>
             <input className="field" value={tags} placeholder="work, body, kin" onChange={(e) => setTags(e.target.value)} />
           </label>
         </div>
@@ -255,7 +255,7 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
         <div className="mt-4 flex items-center gap-2">
           <button className="btn btn-gold flex-1" disabled={busy || !title.trim()} onClick={() => void submit()}>
             <Icon name={editing ? "check" : "scroll"} size={14} />
-            {editing ? "Seal changes" : "Inscribe quest"}
+            {editing ? "Save changes" : "Create quest"}
           </button>
           {editing && (
             <button
@@ -269,7 +269,7 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
               }}
             >
               <Icon name="trash" size={13} />
-              {confirmDel ? "Confirm" : "Tear up"}
+              {confirmDel ? "Confirm" : "Delete"}
             </button>
           )}
         </div>
