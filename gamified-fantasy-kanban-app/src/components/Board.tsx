@@ -738,7 +738,7 @@ export function TaskCard({
           {!isFirst && onQuickMove && (
             <IconBtn label="Move left" onClick={() => onQuickMove(task, -1)} icon="arrowL" />
           )}
-          {!done && onQuickMove && (
+          {!done && onComplete && (
             <button
               className="btn btn-verdant !gap-1 !px-2 !py-1 !text-[10px]"
               onClick={(e) => { e.stopPropagation(); onComplete(task); }}
