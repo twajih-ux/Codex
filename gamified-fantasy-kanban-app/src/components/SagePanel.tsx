@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "@/lib/store";
 import { GEAR_SLOTS, NPC_LINES, NPC_TIPS, SHOP, dayKey, pick, relTime, type ShopItem } from "@/lib/game";
 import { NpcSprite, Embers } from "./sprites";
+import { PortraitImage } from "./CharacterPortrait";
 import { Icon, type IconName } from "./icons";
 
 /* ------------------------------------------------------------------ *
@@ -75,16 +76,20 @@ export function SagePanel() {
         style={{ background: "radial-gradient(80% 60% at 78% 24%, rgba(111,242,224,0.13), transparent 70%), radial-gradient(70% 50% at 20% 90%, rgba(200,107,240,0.12), transparent 70%)" }}
       />
       <div className="relative flex items-start gap-2.5 px-3 pt-3">
-        <button
-          className="relative shrink-0 cursor-pointer rounded-xl outline-none transition active:scale-95"
-          onClick={() => void talk("chat")}
-          aria-label="Speak with Sylphine"
-          style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.55))" }}
-        >
-          <span className="glow-pulse absolute -inset-2 rounded-full" style={{ background: "radial-gradient(circle, rgba(111,242,224,0.22), transparent 68%)" }} />
-          <NpcSprite size={64} talking={npcTalking} />
-          <span className="absolute -bottom-1 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-[50%]" style={{ background: "radial-gradient(ellipse, rgba(0,0,0,0.55), transparent 70%)" }} />
-        </button>
+        <div className="flex shrink-0 items-end gap-1.5">
+          <button
+            className="relative cursor-pointer rounded-xl outline-none transition active:scale-95"
+            onClick={() => void talk("chat")}
+            aria-label="Speak with Sylphine"
+            style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.35))" }}
+          >
+            <span className="glow-pulse absolute -inset-2 rounded-full" style={{ background: "radial-gradient(circle, rgba(111,242,224,0.22), transparent 68%)" }} />
+            <NpcSprite size={58} talking={npcTalking} />
+          </button>
+          <div className="mb-1 rounded-lg border border-gold/35 bg-[#fff9e9]/90 p-1 shadow-sm">
+            <PortraitImage character="sylphine" size={54} />
+          </div>
+        </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
