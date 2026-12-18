@@ -255,6 +255,11 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
               setQuery("");
               setTag(null);
               setOverdueOnly(false);
+              setKindFilter("all");
+              setPriorityFilter("all");
+              setAttributeFilter("all");
+              setRecurringOnly(false);
+              setSortMode("manual");
             }}
           >
             <Icon name="close" size={12} /> Clear
