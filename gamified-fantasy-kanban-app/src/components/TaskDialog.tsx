@@ -27,9 +27,9 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
   const [priority, setPriority] = useState(() => editing?.priority ?? "normal");
   const [estimateMinutes, setEstimateMinutes] = useState(() => editing?.estimateMinutes ? String(editing.estimateMinutes) : "");
   const [attribute, setAttribute] = useState(() => editing?.attribute ?? "");
-  const [recurrence, setRepeats] = useState(() => editing?.recurrence ?? "none");
+  const [recurrence, setRecurrence] = useState(() => editing?.recurrence ?? "none");
   const [subtasksText, setSubtasksText] = useState(() => (editing?.subtasks ?? []).map((s) => s.title).join("\n"));
-  const [columnId, setStatusId] = useState(() => editing?.columnId ?? target.columnId ?? state?.columns[0]?.id ?? "");
+  const [columnId, setColumnId] = useState(() => editing?.columnId ?? target.columnId ?? state?.columns[0]?.id ?? "");
   const [confirmDel, setConfirmDel] = useState(false);
 
   useEffect(() => {
@@ -75,7 +75,7 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
       }}
       role="dialog"
       aria-modal="true"
-      aria-label={editing ? "Edit quest" : "Inscribe a new quest"}
+      aria-label={editing ? "Edit quest" : "New quest"}
     >
       <div className="panel panel-gold slide-up max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-b-none p-4 sm:rounded-b-[14px] scroll-thin">
         <div className="flex items-center justify-between gap-3">
@@ -96,7 +96,7 @@ function TaskDialogForm({ target, onClose }: { target: Exclude<DialogTarget, nul
               className="field"
               value={title}
               maxLength={140}
-              placeholder="e.g. e.g. Book the appointment"
+              placeholder="e.g. Book the appointment"
               onChange={(e) => setTitle(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && title.trim()) void submit();
