@@ -204,26 +204,26 @@ export const CRIT_CHANCE = 0.14;
 
 export const HERO_BARKS: Record<string, string[]> = {
   complete: [
-    "Another foe felled!",
-    "For the Ember!",
-    "That one never stood a chance.",
-    "Blade stays sharp. So do I.",
-    "Victory! Log it in the chronicle.",
+    "Done. I can stop carrying that one around.",
+    "That took longer than it should have. Still counts.",
+    "One less thing waiting for me.",
+    "Good. On to the next thing — when I'm ready.",
+    "Finished is better than perfect.",
   ],
   levelup: [
-    "I feel the old magic stir…",
-    "A new rank — and new scars to earn.",
-    "The chronicle will remember this.",
+    "Something has changed. I can feel it.",
+    "A new level. I wonder what I can do with it.",
+    "I earned this one.",
   ],
   hurt: ["Ugh… that stung.", "I'll live. Probably.", "Careful, hero."],
   drink: ["Cool. Clean. Necessary.", "Water is the truest potion.", "Ahh — hydrated and dangerous."],
   rest: ["Just five minutes by the fire…", "Rest is a weapon too.", "Dreams of dragons, mostly."],
   idle: [
-    "The board awaits your command.",
-    "Drag a quest into the fray when ready.",
-    "I sharpen my blade while you think.",
-    "Small quests, daily. That's the secret.",
-    "Sylphine has been watching the road.",
+    "I should pick one thing and start.",
+    "No point staring at the whole list. One task.",
+    "I can leave the rest for later.",
+    "Sylphine will have an opinion. She usually does.",
+    "A little progress is still progress.",
   ],
   pet: ["Hey! Armour is not a pillow.", "…that one was nice, actually.", "Careful of the pauldrons."],
   poor: ["Not enough coin for that, hero.", "Gold first, glory second."],
@@ -241,14 +241,15 @@ export type NpcMood = "cheerful" | "proud" | "worried" | "mischievous" | "sleepy
 
 export const NPC_LINES: Record<string, string[]> = {
   greet: [
-    "The embers guttered when you arrived — a good omen, or a rude one.",
-    "Ah. The hero returns, boots muddy, sword dull. Let us fix the second one.",
-    "I have tea, tales, and terrible advice. Pick two.",
+    "There you are. I was beginning to think the board had swallowed you.",
+    "You look as though you've been arguing with your to-do list. Who won?",
+    "Tea is ready. The advice is optional, and usually questionable.",
+    "Before you ask: yes, I noticed what you finished. No, I won't make a speech about it.",
   ],
   praise: [
-    "Look at that chronicle. I am almost proud. Almost.",
-    "You are out-pacing the legend I wrote for you. Rude.",
-    "Slain, sorted, finished. The board sings of you today.",
+    "I checked the record. You did more than you think.",
+    "That is finished. Try not to look so surprised.",
+    "I'll admit it: that was well handled. Don't make me repeat myself.",
   ],
   lowHp: [
     "Your colour is parchment-white. Drink something, or sleep.",
@@ -256,9 +257,9 @@ export const NPC_LINES: Record<string, string[]> = {
     "HP that low invites wolves. Take a tonic from my satchel.",
   ],
   idle: [
-    "Backlog brimming and blade sheathed? Suspicious.",
-    "Move one quest into the fray. One. I will wait here, glowing.",
-    "Even dragons start as very confident lizards.",
+    "The list is not going to get shorter by glaring at it.",
+    "Choose the smallest honest next step. Not the most impressive one.",
+    "You don't need a grand plan. You need somewhere to begin.",
   ],
   many: [
     "That many quests on the board and you speak to me? Go. Work. Slay.",
