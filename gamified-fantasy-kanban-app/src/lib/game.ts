@@ -204,29 +204,29 @@ export const CRIT_CHANCE = 0.14;
 
 export const HERO_BARKS: Record<string, string[]> = {
   complete: [
-    "Another foe felled!",
-    "For the Ember!",
-    "That one never stood a chance.",
-    "Blade stays sharp. So do I.",
-    "Victory! Log it in the chronicle.",
+    "There. That can stop taking up space in my head.",
+    "I kept putting that off. Not anymore.",
+    "One less loose end.",
+    "Good. I can give the next thing my attention now.",
+    "It is finished. That matters more than perfect.",
   ],
   levelup: [
-    "I feel the old magic stir…",
-    "A new rank — and new scars to earn.",
-    "The chronicle will remember this.",
+    "Huh. I feel that one.",
+    "All right. Let's see what I can do with this.",
+    "I worked for this one.",
   ],
-  hurt: ["Ugh… that stung.", "I'll live. Probably.", "Careful, hero."],
-  drink: ["Cool. Clean. Necessary.", "Water is the truest potion.", "Ahh — hydrated and dangerous."],
-  rest: ["Just five minutes by the fire…", "Rest is a weapon too.", "Dreams of dragons, mostly."],
+  hurt: ["Ow. That one got through.", "I've had worse. Not much worse.", "I'll be more careful next time."],
+  drink: ["I needed that more than I thought.", "Turns out water still works.", "Better. Much better."],
+  rest: ["Give me a minute by the fire.", "Even I need to sit down sometimes.", "Wake me if anything catches fire. Actually, no."],
   idle: [
-    "The board awaits your command.",
-    "Drag a quest into the fray when ready.",
-    "I sharpen my blade while you think.",
-    "Small quests, daily. That's the secret.",
-    "Sylphine has been watching the road.",
+    "Start with the thing I keep avoiding.",
+    "The list can wait. This one thing can't.",
+    "I don't have to solve all of it today.",
+    "Sylphine will have an opinion. She usually does.",
+    "At least I moved something forward.",
   ],
-  pet: ["Hey! Armour is not a pillow.", "…that one was nice, actually.", "Careful of the pauldrons."],
-  poor: ["Not enough coin for that, hero.", "Gold first, glory second."],
+  pet: ["Careful. The armour has corners.", "All right. That was nice.", "Mind the shoulder plates."],
+  poor: ["Not enough coin. Back to earning, then.", "Let's earn a little before we spend it."],
 };
 
 export function pick<T>(arr: readonly T[]): T {
@@ -241,55 +241,56 @@ export type NpcMood = "cheerful" | "proud" | "worried" | "mischievous" | "sleepy
 
 export const NPC_LINES: Record<string, string[]> = {
   greet: [
-    "The embers guttered when you arrived — a good omen, or a rude one.",
-    "Ah. The hero returns, boots muddy, sword dull. Let us fix the second one.",
-    "I have tea, tales, and terrible advice. Pick two.",
+    "There you are. I was about to send a search party to the quest board.",
+    "You look like you've been negotiating with your task list. Did it give in?",
+    "I made tea. The advice is still free, for better or worse.",
+    "I noticed what you finished. I won't make a fuss. You should, though.",
   ],
   praise: [
-    "Look at that chronicle. I am almost proud. Almost.",
-    "You are out-pacing the legend I wrote for you. Rude.",
-    "Slain, sorted, finished. The board sings of you today.",
+    "I checked the record. Give yourself a little more credit.",
+    "It's done. You can stop looking at it like it might come back.",
+    "Well handled. That's all the praise you're getting out of me today.",
   ],
   lowHp: [
-    "Your colour is parchment-white. Drink something, or sleep.",
-    "I have seen that limp before. Rest, hero — quests can wait a minute.",
-    "HP that low invites wolves. Take a tonic from my satchel.",
+    "You're running on fumes. Sit down; I'll keep an eye on things.",
+    "I've seen that look before. Rest first. The board can wait.",
+    "You're in no shape for another fight. Take a tonic.",
   ],
   idle: [
-    "Backlog brimming and blade sheathed? Suspicious.",
-    "Move one quest into the fray. One. I will wait here, glowing.",
-    "Even dragons start as very confident lizards.",
+    "Staring at the list hasn't worked yet. Try one small task.",
+    "Which task gets easier if you give it ten minutes?",
+    "You don't need the whole plan. Just the first step.",
   ],
   many: [
-    "That many quests on the board and you speak to me? Go. Work. Slay.",
-    "I counted your open quests twice, just to be unkind.",
+    "You have enough open quests to furnish a small castle. Pick one.",
+    "I counted your open quests. I wish I hadn't.",
   ],
   broke: [
-    "Coin-light, are we? Finish an Epic. Epics pay like they mean it.",
-    "My wares are not cheap, but neither are funerals.",
+    "We're low on coin. Finish something before you go shopping.",
+    "My prices are fair. Your budget, on the other hand…",
   ],
   gift: [
-    "Take this — no haggling, no refunds, no gratitude speeches.",
-    "A gift. I found it. Possibly on a goblin. It is clean now.",
-    "Consider it an investment in your survival.",
+    "Take it. No speech, no strings.",
+    "I found this and thought of you. Don't ask where.",
+    "Call it an investment in keeping you alive.",
   ],
   night: [
-    "Late hour, hero. The fire is lit and the tea is strong.",
-    "Night work counts double in my chronicle. It does not, but it feels so.",
+    "It's late. If it can wait until morning, let it.",
+    "I could say night work counts double. It doesn't. Go to bed anyway.",
   ],
   level: [
-    "A level gained! The stars shuffled themselves for that.",
-    "Stronger. Louder. Slightly more dangerous to furniture.",
+    "Look at you. That effort stuck.",
+    "Stronger, too. Try not to test it on my furniture.",
   ],
 };
 
 export const NPC_TIPS = [
-  "Epic quests are worth 110 XP — save them for when you are truly awake.",
-  "Missed Daily Rites remain on your board. No penalty — return when you are ready.",
-  "The Keen Edge boon stacks with being Hydrated. Both, always.",
-  "CON raises your max HP. Boring stat, saves lives.",
-  "Drag a card between columns with the rune grip — or tap the arrows.",
-  "Three quests a day beats thirty quests on Sunday.",
+  "Epic quests pay 110 XP. Save the hard ones for when you have the energy.",
+  "Missed daily tasks stay on the board. No punishment; pick them up when you can.",
+  "Keen Edge and Hydrated stack. Use both if you want the extra push.",
+  "CON raises your max HP. It isn't flashy, but it keeps you standing.",
+  "Drag a card to move it, or use the arrows on the card.",
+  "A few tasks most days are easier to keep than a huge catch-up day.",
 ];
 
 export function timeOfDay(d = new Date()): "dawn" | "day" | "dusk" | "night" {

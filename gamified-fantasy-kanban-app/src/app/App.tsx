@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { GameProvider, useGame, type GameState } from "@/lib/store";
 import { HeroPanel } from "@/components/HeroPanel";
+import { CharacterPortrait } from "@/components/CharacterPortrait";
 import { SagePanel, LedgerPanel } from "@/components/SagePanel";
 import { Board } from "@/components/Board";
 import { TaskDialog, type DialogTarget } from "@/components/TaskDialog";
@@ -85,7 +86,7 @@ function Shell() {
                 CODEX
               </h1>
               <p className="mt-0.5 font-pixel text-[8.5px] uppercase tracking-[0.22em] text-parchment-dim/75 lg:text-[9.5px]">
-                Your life · Your character · Your campaign
+                Small steps. Kept in the record.
               </p>
             </div>
           </div>
@@ -94,9 +95,7 @@ function Shell() {
 
           {/* hero strip (desktop) */}
           <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">
-            <Stat icon="heart" value={`${Math.round(hero.hp)}/${hero.maxHp}`} color={hero.hp / hero.maxHp < 0.3 ? "#ff5c72" : "#e0455b"} label="HP" />
             <Stat icon="sparkle" value={`${hero.xp}/${need}`} color="#63b3ff" label="XP" bar={pct} />
-            <Stat icon="gem" value={`${Math.round(hero.mp)}/${hero.maxMp}`} color="#a76bf0" label="MP" />
             <Stat icon="coin" value={hero.gold} color="#f2c14e" label="Gold" />
             <Stat icon="flame" value={hero.streak} color="#f0803c" label="Streak" />
             <Stat icon="scroll" value={`${openCount}/${doneCount}`} color="#9d8cff" label="Open/Done" />
@@ -119,16 +118,6 @@ function Shell() {
           {/* compact vitals — small screens */}
           <div className="mt-2 flex items-center gap-2 sm:hidden">
             <div className="flex-1">
-              <Bar
-                value={hero.hp}
-                max={hero.maxHp}
-                color={hero.hp / hero.maxHp < 0.3 ? "#ff5c72" : "#e0455b"}
-                icon="heart"
-                showNumbers={false}
-                height={7}
-              />
-            </div>
-            <div className="flex-1">
               <Bar value={hero.xp} max={need} color="#63b3ff" icon="sparkle" showNumbers={false} height={7} />
             </div>
             <span className="flex shrink-0 items-center gap-1 rounded-md border border-gold/30 bg-gold/10 px-1.5 py-[3px] font-pixel text-[11px] text-gold">
@@ -149,16 +138,16 @@ function Shell() {
           {SECTIONS.map((item) => <button key={item.id} className="tab flex shrink-0 items-center gap-2 !px-3 !py-2" data-active={section === item.id ? "yes" : "no"} onClick={() => setSection(item.id)}><Icon name={item.icon} size={14} /><span>{item.label}</span></button>)}
         </nav>
         <main className="min-h-[60vh] flex-1 space-y-3">
-          {section === "today" && <div className="grid gap-3 lg:grid-cols-[minmax(260px,0.8fr)_1.2fr]"><div><HeroPanel /><div className="mt-3"><SagePanel /></div></div><div className="space-y-3"><section className="panel p-4"><p className="font-pixel text-[10px] uppercase tracking-[0.18em] text-gold/75">Your next chapter</p><h2 className="title-carve mt-2 text-2xl">Welcome back, {hero.name}.</h2><p className="mt-2 text-sm leading-relaxed text-parchment-dim">You do not need to conquer the whole map today. Choose one meaningful quest. The rest can wait.</p><div className="mt-4 flex flex-wrap gap-2"><button className="btn btn-gold" onClick={() => onEdit(null)}><Icon name="plus" size={14}/> Inscribe a quest</button><button className="btn btn-ghost" onClick={() => setSection("quests")}><Icon name="scroll" size={14}/> Quest board</button></div><div className="mt-4 grid grid-cols-2 gap-2">{([["Open quests",openCount],["Completed",doneCount],["Current streak",hero.streak],["Level",hero.level]] as const).map(([label,value])=><div key={label} className="rounded-xl border border-edge/60 bg-stone/70 p-2.5"><span className="text-[10px] text-parchment-dim">{label}</span><p className="mt-1 font-pixel text-xl text-parchment">{value}</p></div>)}</div></section><section className="panel p-4"><h3 className="title-carve text-lg">A gentle reminder</h3><p className="mt-2 text-sm leading-relaxed text-parchment-dim">Progress is not a perfect streak. Returning after a difficult day is progress, too.</p></section></div></div>}
+          {section === "today" && <div className="space-y-3"><HeroPanel/><div className="grid gap-3 lg:grid-cols-[minmax(260px,0.8fr)_1.2fr]"><SagePanel/><div className="space-y-3"><section className="panel p-4"><p className="font-pixel text-[10px] uppercase tracking-[0.18em] text-gold/75">At the campfire</p><h2 className="title-carve mt-2 text-2xl">Welcome back, {hero.name}.</h2><p className="mt-2 text-sm leading-relaxed text-parchment-dim">Choose one thing worth your attention. The rest can wait.</p><div className="mt-4 flex flex-wrap gap-2"><button className="btn btn-gold" onClick={() => onEdit(null)}><Icon name="plus" size={14}/> Inscribe a quest</button><button className="btn btn-ghost" onClick={() => setSection("quests")}><Icon name="scroll" size={14}/> Quest board</button></div><div className="mt-4 grid grid-cols-2 gap-2">{([["Open quests",openCount],["Completed",doneCount],["Current streak",hero.streak],["Level",hero.level]] as const).map(([label,value])=><div key={label} className="rounded-xl border border-edge/60 bg-stone/70 p-2.5"><span className="text-[10px] text-parchment-dim">{label}</span><p className="mt-1 font-pixel text-xl text-parchment">{value}</p></div>)}</div></section><section className="panel p-4"><h3 className="title-carve text-lg">Keep this in mind</h3><p className="mt-2 text-sm leading-relaxed text-parchment-dim">A difficult day doesn't erase your progress. Come back when you have room for it.</p></section></div></div></div>}
           {section === "today" && <DailyRituals />}
-          {section === "quests" && <section><PageHeading title="Quest Board" subtitle="Gather your intentions, choose your next step, and move each quest at your own pace."/><Board onEdit={onEdit}/></section>}
-          {section === "character" && <section><PageHeading title={hero.name} subtitle="Your character grows through the choices you make."/><div className="grid gap-3 lg:grid-cols-[minmax(280px,420px)_1fr]"><HeroPanel/><div className="panel p-4"><p className="font-pixel text-[10px] uppercase tracking-[0.18em] text-gold/75">Attributes</p><div className="mt-3 grid grid-cols-2 gap-2">{([["STR",hero.str],["DEX",hero.dex],["CON",hero.con],["INT",hero.int]] as const).map(([name,value])=><div key={name} className="rounded-xl border border-white/8 bg-void/35 p-3"><span className="font-pixel text-[10px] text-gold">{name}</span><p className="mt-1 font-pixel text-2xl text-parchment">{value}</p></div>)}</div><p className="mt-3 text-[11px] text-parchment-dim">Six attributes, one growing character. Spend each point where you want your next chapter to take you.</p><div className="mt-4 grid grid-cols-2 gap-2"><MiniMetric label="Level" value={hero.level}/><MiniMetric label="Quests completed" value={hero.questsSlain}/><MiniMetric label="Best streak" value={hero.bestStreak}/><MiniMetric label="Stat points" value={hero.statPoints}/></div></div></div></section>}
-          {section === "chronicles" && <section><PageHeading title="Chronicles" subtitle="Your victories, discoveries, setbacks and returns — all part of the story."/><div className="grid gap-3 lg:grid-cols-[minmax(260px,0.8fr)_1.2fr]"><SagePanel/><LedgerPanel tab="chronicle" setTab={setLedgerTab}/></div></section>}
+          {section === "quests" && <section><PageHeading title="Quest Board" subtitle="Your tasks, in the order you want to tackle them. Move them as their status changes."/><Board onEdit={onEdit}/></section>}
+          {section === "character" && <section><PageHeading title={hero.name} subtitle="Six attributes. One record of the work behind them."/><div className="space-y-3"><HeroPanel/><div className="grid gap-3 lg:grid-cols-[220px_minmax(0,1fr)]"><CharacterPortrait character="alaric" /><div className="panel p-4"><p className="font-pixel text-[10px] uppercase tracking-[0.18em] text-gold/75">Attributes</p><div className="mt-3 grid grid-cols-2 gap-2">{([["STR",hero.str],["DEX",hero.dex],["CON",hero.con],["INT",hero.int],["WIS",hero.wis],["CHA",hero.cha]] as const).map(([name,value])=><div key={name} className="rounded-xl border border-white/8 bg-void/35 p-3"><span className="font-pixel text-[10px] text-gold">{name}</span><p className="mt-1 font-pixel text-2xl text-parchment">{value}</p></div>)}</div><p className="mt-3 text-[11px] text-parchment-dim">Six attributes, one growing character. Spend each point where you want your next chapter to take you.</p><div className="mt-4 grid grid-cols-2 gap-2"><MiniMetric label="Level" value={hero.level}/><MiniMetric label="Quests completed" value={hero.questsSlain}/><MiniMetric label="Best streak" value={hero.bestStreak}/><MiniMetric label="Stat points" value={hero.statPoints}/></div></div></div></div></section>}
+          {section === "chronicles" && <section><PageHeading title="Chronicles" subtitle="A running record. Good days, bad calls, finished work, and everything between."/><div className="grid gap-3 lg:grid-cols-[minmax(260px,0.8fr)_1.2fr]"><SagePanel/><LedgerPanel tab="chronicle" setTab={setLedgerTab}/></div></section>}
           {section === "journal" && <JournalSection/>}
-          {section === "tavern" && <section><PageHeading title="The Tavern" subtitle="Spend your earned gold, tend your supplies, and take a breath."/><div className="grid gap-3 lg:grid-cols-[minmax(260px,0.8fr)_1.2fr]"><SagePanel/><LedgerPanel tab="market" setTab={setLedgerTab}/></div></section>}
+          {section === "tavern" && <section><PageHeading title="The Tavern" subtitle="Supplies, useful things, and a place to pause before the next task."/><div className="grid gap-3 lg:grid-cols-[minmax(260px,0.8fr)_1.2fr]"><SagePanel/><LedgerPanel tab="market" setTab={setLedgerTab}/></div></section>}
         </main>
 
-        <footer className="mt-5 hidden items-center justify-between px-1 font-pixel text-[9.5px] uppercase tracking-[0.16em] text-parchment-dim/45 lg:flex"><span>Your pace is part of the path · Rest is not failure</span><span>CODEX · The ember keeps your story</span></footer>      </div>
+        <footer className="mt-5 hidden items-center justify-between px-1 font-pixel text-[9.5px] uppercase tracking-[0.16em] text-parchment-dim/45 lg:flex"><span>Your pace is part of the plan · Rest belongs here too</span><span>CODEX · A little progress, honestly recorded</span></footer>      </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-[70] border-t border-edge/70 bg-[linear-gradient(180deg,rgba(247,248,239,0.97),rgba(232,238,225,0.99))] px-1 pb-[env(safe-area-inset-bottom)] pt-1.5 backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-xl items-stretch justify-around gap-0.5">
@@ -283,7 +272,7 @@ function JournalSection() {
 
   return (
     <section>
-      <PageHeading title="Journal" subtitle="A quiet place to leave a note for the person you are becoming." />
+      <PageHeading title="Journal" subtitle="Keep what you want to remember. The rest can stay in the day it happened." />
       <div className="grid gap-3 lg:grid-cols-2">
         <div className="panel p-4">
           <label htmlFor="codex-journal-entry" className="font-pixel text-[10px] uppercase tracking-[0.18em] text-gold/75">Daily reflection</label>

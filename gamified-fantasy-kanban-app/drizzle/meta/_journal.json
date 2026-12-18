@@ -43,6 +43,20 @@
       "when": 1796745600000,
       "tag": "0005_recurring_pause",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796900000000,
+      "tag": "0006_vitality_system",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796976000000,
+      "tag": "0007_day_reflection",
+      "breakpoints": true
     }
   ]
 }

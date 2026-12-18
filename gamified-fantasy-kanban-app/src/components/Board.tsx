@@ -182,6 +182,23 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
     void moveTask(task.id, target.id, ids);
   };
 
+  const quickComplete = (task: Task) => {
+    if (busy) return;
+    const target = columns.find((column) => column.kind === "done");
+    if (!target || task.columnId === target.id) return;
+    const full = tasks
+      .filter((item) => item.columnId === target.id && item.id !== task.id)
+      .sort((a, b) => a.position - b.position)
+      .map((item) => item.id);
+    const ids = [...full, task.id];
+    setLocal((prev) => ({
+      ...prev,
+      [task.columnId]: (prev[task.columnId] ?? []).filter((item) => item.id !== task.id),
+      [target.id]: [...(prev[target.id] ?? []).filter((item) => item.id !== task.id), task],
+    }));
+    void moveTask(task.id, target.id, ids);
+  };
+
   const activeTask = activeId ? tasks.find((t) => t.id === activeId) ?? null : null;
   const activeColumn = activeTask ? columns.find((c) => c.id === activeTask.columnId) : null;
 
@@ -203,7 +220,7 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search the scrolls…"
+            placeholder="Search quests…"
             aria-label="Search quests"
             className="field !py-1.5 !pl-8 !text-[13px]"
           />
@@ -239,13 +256,18 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
               setQuery("");
               setTag(null);
               setOverdueOnly(false);
+              setKindFilter("all");
+              setPriorityFilter("all");
+              setAttributeFilter("all");
+              setRecurringOnly(false);
+              setSortMode("manual");
             }}
           >
-            <Icon name="close" size={12} /> Clear
+            <Icon name="close" size={12} /> Clear filters
           </button>
         )}
         <span className="ml-auto hidden font-pixel text-[10px] uppercase tracking-[0.12em] text-parchment-dim/70 sm:block">
-          {filtering ? `${shownCount} of ${tasks.length} shown · drag paused` : `${tasks.length} quests · press N to inscribe`}
+          {filtering ? `${shownCount} of ${tasks.length} shown · clear filters to reorder` : `${tasks.length} quests · press N to add one`}
         </span>
       </div>
 
@@ -263,13 +285,13 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
           <option value="manual">Manual order</option><option value="priority">Priority</option><option value="due">Due date</option><option value="duration">Duration</option><option value="title">Title</option>
         </select>
         <button className="btn btn-ghost !py-1.5 !text-[11px]" onClick={() => setRecurringOnly((v) => !v)} aria-pressed={recurringOnly}>↻ Recurring only</button>
-        {(kindFilter !== "all" || priorityFilter !== "all" || attributeFilter !== "all" || sortMode !== "manual" || recurringOnly) && <button className="btn btn-ghost !py-1.5 !text-[11px]" onClick={() => {setKindFilter("all");setPriorityFilter("all");setAttributeFilter("all");setSortMode("manual");setRecurringOnly(false);}}>Reset filters</button>}
+        {filtering && <button className="btn btn-ghost !py-1.5 !text-[11px]" onClick={() => { setQuery(""); setTag(""); setOverdueOnly(false); setKindFilter("all"); setPriorityFilter("all"); setAttributeFilter("all"); setSortMode("manual"); setRecurringOnly(false); }}><Icon name="close" size={12} /> Clear filters</button>}
       </div>
 
       </>)}
 
       <div className="panel mb-2.5 flex items-center justify-between gap-2 p-2">
-        <div><p className="font-pixel text-[10px] uppercase tracking-[0.12em] text-parchment-dim">Quest workspace</p><p className="text-xs text-parchment-dim">Plan the board or maintain your recurring commitments.</p></div>
+        <div><p className="font-pixel text-[10px] uppercase tracking-[0.12em] text-parchment-dim">Quest workspace</p><p className="text-xs text-parchment-dim">Plan the work ahead, or manage the tasks that repeat.</p></div>
         <div className="flex shrink-0 gap-1">
           <button className={"btn !py-1.5 !text-[11px] " + (viewMode === "board" ? "btn-gold" : "btn-ghost")} onClick={() => setViewMode("board")}>Board</button>
           <button className={"btn !py-1.5 !text-[11px] " + (viewMode === "recurring" ? "btn-gold" : "btn-ghost")} onClick={() => setViewMode("recurring")}>↻ Manage routines</button>
@@ -291,6 +313,7 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
             isFirst={ci === 0}
             onEdit={onEdit}
             onQuickMove={quickMove}
+            onComplete={quickComplete}
             onHabit={habit}
             onDelete={deleteTask}
             dragging={dragging}
@@ -377,6 +400,7 @@ function ColumnLane({
   dragEnabled,
   onEdit,
   onQuickMove,
+  onComplete,
   onHabit,
   onDelete,
   dragging,
@@ -391,6 +415,7 @@ function ColumnLane({
   dragEnabled: boolean;
   onEdit: (task: Task | null, columnId?: string) => void;
   onQuickMove: (task: Task, dir: -1 | 1) => void;
+  onComplete: (task: Task) => void;
   onHabit: (id: string, delta: number) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   dragging: boolean;
@@ -443,6 +468,7 @@ function ColumnLane({
                   isFirst={isFirst}
                   onEdit={onEdit}
                   onQuickMove={onQuickMove}
+                  onComplete={onComplete}
                   onHabit={onHabit}
                   onDelete={onDelete}
                   busy={busy}
@@ -457,6 +483,7 @@ function ColumnLane({
                     isLast={isLast}
                     onEdit={onEdit}
                     onQuickMove={onQuickMove}
+                    onComplete={onComplete}
                     onHabit={onHabit}
                     onDelete={onDelete}
                     busy={busy}
@@ -511,6 +538,7 @@ function SortableTask(props: {
   style?: React.CSSProperties;
   onEdit: (task: Task | null, columnId?: string) => void;
   onQuickMove: (task: Task, dir: -1 | 1) => void;
+  onComplete: (task: Task) => void;
   onHabit: (id: string, delta: number) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   busy: boolean;
@@ -544,6 +572,7 @@ export function TaskCard({
   isLast,
   onEdit,
   onQuickMove,
+  onComplete,
   onHabit,
   onDelete,
   busy,
@@ -558,6 +587,7 @@ export function TaskCard({
   isLast?: boolean;
   onEdit?: (task: Task | null, columnId?: string) => void;
   onQuickMove?: (task: Task, dir: -1 | 1) => void;
+  onComplete?: (task: Task) => void;
   onHabit?: (id: string, delta: number) => Promise<void>;
   onDelete?: (id: string) => Promise<void>;
   busy?: boolean;
@@ -709,11 +739,12 @@ export function TaskCard({
           {!isFirst && onQuickMove && (
             <IconBtn label="Move left" onClick={() => onQuickMove(task, -1)} icon="arrowL" />
           )}
-          {!done && onQuickMove && (
+          {!done && onComplete && (
             <button
               className="btn btn-verdant !gap-1 !px-2 !py-1 !text-[10px]"
-              onClick={(e) => { e.stopPropagation(); onQuickMove(task, 1); }}
-              title="Complete quest"
+              disabled={busy}
+              onClick={(e) => { e.stopPropagation(); onComplete(task); }}
+              title="Complete now — move directly to Done"
             >
               <Icon name="check" size={11} />
               <span>Complete</span>
