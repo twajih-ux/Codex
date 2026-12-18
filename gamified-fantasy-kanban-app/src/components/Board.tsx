@@ -285,7 +285,7 @@ export function Board({ onEdit }: { onEdit: (task: Task | null, columnId?: strin
           <option value="manual">Manual order</option><option value="priority">Priority</option><option value="due">Due date</option><option value="duration">Duration</option><option value="title">Title</option>
         </select>
         <button className="btn btn-ghost !py-1.5 !text-[11px]" onClick={() => setRecurringOnly((v) => !v)} aria-pressed={recurringOnly}>↻ Recurring only</button>
-        {(kindFilter !== "all" || priorityFilter !== "all" || attributeFilter !== "all" || sortMode !== "manual" || recurringOnly) && }
+        {{filtering && <button className="btn btn-ghost !py-1.5 !text-[11px]" onClick={() => { setQuery(""); setTag(""); setOverdueOnly(false); setKindFilter("all"); setPriorityFilter("all"); setAttributeFilter("all"); setSortMode("manual"); setRecurringOnly(false); }}><Icon name="close" size={12} /> Clear filters</button>}
       </div>
 
       </>)}

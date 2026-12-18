@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 export type PortraitCharacter = "alaric" | "sylphine";
 
 const PORTRAITS: Record<PortraitCharacter, { src: string; name: string; description: string; alt: string }> = {
@@ -21,11 +23,12 @@ export function PortraitImage({ character, size = 96, className = "" }: { charac
   const portrait = PORTRAITS[character];
   return (
     // Pixel art is deliberately enlarged without smoothing.
-    <img
+    <Image
       src={portrait.src}
       alt={portrait.alt}
       width={size}
       height={size}
+      unoptimized
       className={className}
       style={{ width: size, height: size, imageRendering: "pixelated", objectFit: "contain" }}
     />
